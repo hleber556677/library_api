@@ -14,6 +14,9 @@ func NewList() *Library_List {
 }
 
 func (l *Library_List) AddBook(book Book) error {
+	l.mtx.Lock()
+	defer l.mtx.Unlock()
+
 	if _, ok := l.books[book.Name]; ok {
 		return ErrBookAlreadyExists
 	}
@@ -23,6 +26,9 @@ func (l *Library_List) AddBook(book Book) error {
 }
 
 func (l *Library_List) ListBooks() map[string]Book {
+	l.mtx.RLock()
+	defer l.mtx.RUnlock()
+
 	m := make(map[string]Book, len(l.books))
 	for k, v := range l.books {
 		m[k] = v
@@ -31,6 +37,9 @@ func (l *Library_List) ListBooks() map[string]Book {
 }
 
 func (l *Library_List) ListCompleteBooks() map[string]Book {
+	l.mtx.RLock()
+	defer l.mtx.RUnlock()
+
 	m := make(map[string]Book)
 	for k, v := range l.books {
 		if v.Has_Read {
@@ -42,6 +51,9 @@ func (l *Library_List) ListCompleteBooks() map[string]Book {
 }
 
 func (l *Library_List) ListUncompleteBooks() map[string]Book {
+	l.mtx.RLock()
+	defer l.mtx.RUnlock()
+
 	m := make(map[string]Book)
 	for k, v := range l.books {
 		if !v.Has_Read {
@@ -53,6 +65,8 @@ func (l *Library_List) ListUncompleteBooks() map[string]Book {
 }
 
 func (l *Library_List) CompleteBook(Name string) (Book, error) {
+	l.mtx.Lock()
+	defer l.mtx.Unlock()
 
 	book, ok := l.books[Name]
 	if !ok {
@@ -66,6 +80,8 @@ func (l *Library_List) CompleteBook(Name string) (Book, error) {
 }
 
 func (l *Library_List) UncompleteBook(Name string) (Book, error) {
+	l.mtx.Lock()
+	defer l.mtx.Unlock()
 
 	book, ok := l.books[Name]
 	if !ok {
@@ -81,7 +97,8 @@ func (l *Library_List) UncompleteBook(Name string) (Book, error) {
 }
 
 func (l *Library_List) DeleteBook(Name string) error {
-
+	l.mtx.Lock()
+	defer l.mtx.Unlock()
 	_, ok := l.books[Name]
 
 	if !ok {
@@ -94,6 +111,8 @@ func (l *Library_List) DeleteBook(Name string) error {
 }
 
 func (l *Library_List) GetBook(Name string) (Book, error) {
+	l.mtx.RLock()
+	defer l.mtx.RUnlock()
 
 	book, ok := l.books[Name]
 
